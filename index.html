@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mini Arcade</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; background: #f4f4f4; }
+    h1 { margin: 20px; }
+    nav { margin: 20px; }
+    button { margin: 5px; padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    canvas { border: 2px solid #333; margin-top: 15px; background: white; display: none; }
+    #gameTitle { font-size: 20px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>🎮 Mini Arcade 🎮</h1>
+  <nav>
+    <button onclick="startGame('flappy')">Flappy Bird</button>
+    <button onclick="startGame('snake')">Snake</button>
+    <button onclick="startGame('cardclash')">Card Clash</button>
+  </nav>
+  <div id="gameTitle"></div>
+  <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const title = document.getElementById('gameTitle');
+    let gameLoop, game;
+
+    function startGame(type) {
+      clearInterval(gameLoop);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.style.display = 'block';
+      if (type === 'flappy') { title.innerText = "Flappy Bird"; flappyGame(); }
+      if (type === 'snake') { title.innerText = "Snake"; snakeGame(); }
+      if (type === 'cardclash') { title.innerText = "Card Clash (Mini)"; cardClashGame(); }
+    }
+
+    // === Flappy Bird ===
+    function flappyGame() {
+      let birdY = 200, velocity = 0, gravity = 0.5;
+      let pipes = [], frame = 0, score = 0;
+      document.onkeydown = () => velocity = -7;
+
+      gameLoop = setInterval(() => {
+        ctx.clearRect(0, 0, 400, 400);
+
+        // bird
+        velocity += gravity; birdY += velocity;
+        ctx.fillStyle = "yellow"; ctx.fillRect(50, birdY, 20, 20);
+
+        // pipes
+        if (frame % 100 === 0) {
+          let top = Math.random() * 200 + 20;
+          pipes.push({x:400, top:top, bottom:top+100});
+        }
+        pipes.forEach(p => {
+          p.x -= 2;
+          ctx.fillStyle = "green";
+          ctx.fillRect(p.x, 0, 30, p.top);
+          ctx.fillRect(p.x, p.bottom, 30, 400-p.bottom);
+          if (p.x===50) score++;
+          if (50 < p.x+30 && 70 > p.x && (birdY < p.top || birdY+20 > p.bottom)) {
+            alert("Game Over! Score: "+score); clearInterval(gameLoop);
+          }
+        });
+        ctx.fillStyle="black"; ctx.fillText("Score: "+score, 10, 20);
+        frame++;
+      }, 20);
+    }
+
+    // === Snake ===
+    function snakeGame() {
+      let snake = [{x:200,y:200}], dx=20, dy=0, food={x:100,y:100};
+      document.onkeydown = e=>{
+        if(e.key==="ArrowUp" && dy===0){dx=0;dy=-20}
+        if(e.key==="ArrowDown"&& dy===0){dx=0;dy=20}
+        if(e.key==="ArrowLeft"&& dx===0){dx=-20;dy=0}
+        if(e.key==="ArrowRight"&& dx===0){dx=20;dy=0}
+      }
+      gameLoop=setInterval(()=>{
+        ctx.clearRect(0,0,400,400);
+        let head={x:snake[0].x+dx,y:snake[0].y+dy};
+        snake.unshift(head);
+        if(head.x===food.x && head.y===food.y){
+          food={x:Math.floor(Math.random()*20)*20,y:Math.floor(Math.random()*20)*20};
+        } else { snake.pop(); }
+        ctx.fillStyle="red"; ctx.fillRect(food.x,food.y,20,20);
+        ctx.fillStyle="lime"; snake.forEach(s=>ctx.fillRect(s.x,s.y,20,20));
+        if(head.x<0||head.x>=400||head.y<0||head.y>=400||snake.slice(1).some(s=>s.x===head.x&&s.y===head.y)){
+          alert("Game Over! Score:"+snake.length); clearInterval(gameLoop);
+        }
+      },100);
+    }
+
+    // === Card Clash (mini Clash Royale-style) ===
+    function cardClashGame() {
+      let playerHP=10, enemyHP=10;
+      document.onkeydown=e=>{
+        if(e.key==="1"){enemyHP--;}
+        if(e.key==="2"){playerHP--; }
+      }
+      gameLoop=setInterval(()=>{
+        ctx.clearRect(0,0,400,400);
+        ctx.fillStyle="blue"; ctx.fillRect(50,150,50,50);
+        ctx.fillStyle="red"; ctx.fillRect(300,150,50,50);
+        ctx.fillStyle="black";
+        ctx.fillText("Player HP:"+playerHP,20,20);
+        ctx.fillText("Enemy HP:"+enemyHP,250,20);
+        if(enemyHP<=0){alert("You Win!"); clearInterval(gameLoop);}
+        if(playerHP<=0){alert("You Lose!"); clearInterval(gameLoop);}
+      },200);
+    }
+  </script>
+</body>
+</html>
+
+
+
+
+
